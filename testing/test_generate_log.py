@@ -3,7 +3,9 @@
 import os
 import pytest
 from datetime import datetime
-from lib.generate_log import generate_log
+from unittest.mock import Mock, patch
+
+from lib.generate_log import fetch_data, generate_log, main
 
 @pytest.fixture
 def log_data():
@@ -43,3 +45,39 @@ def test_empty_log_list_creates_empty_file():
         content = file.read()
     assert content == ""
     os.remove(filename)
+
+
+@patch("lib.generate_log.requests.get")
+def test_fetch_data_returns_api_json(mock_get):
+    response = Mock()
+    response.json.return_value = {"id": 1, "title": "Example"}
+    mock_get.return_value = response
+
+    post = fetch_data()
+
+    assert post == {"id": 1, "title": "Example"}
+    mock_get.assert_called_once_with(
+        "https://jsonplaceholder.typicode.com/posts/1", timeout=10
+    )
+    response.raise_for_status.assert_called_once_with()
+
+
+@patch("lib.generate_log.fetch_data")
+def test_main_writes_api_summary(mock_fetch_data, tmp_path, monkeypatch):
+    mock_fetch_data.return_value = {
+        "id": 1,
+        "title": "Example title",
+        "body": "Example body",
+    }
+    monkeypatch.chdir(tmp_path)
+
+    filename = main()
+
+    with open(filename, "r", encoding="utf-8") as file:
+        lines = file.read().splitlines()
+    assert lines == [
+        "Fetched post from JSONPlaceholder",
+        "Post ID: 1",
+        "Title: Example title",
+        "Body: Example body",
+    ]

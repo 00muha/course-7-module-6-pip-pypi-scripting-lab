@@ -42,18 +42,18 @@ python --version
 pip --version
 ```
 
-Optionally, create a virtual environment:
+Create and activate a virtual environment:
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # macOS/Linux
-venv\Scripts\activate   # Windows
+python -m venv .venv
+source .venv/bin/activate  # macOS/Linux
+.venv\\Scripts\\activate   # Windows
 ```
 
-Install any required dependencies:
+Install the pinned dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Tasks
@@ -84,43 +84,31 @@ You will implement a script with the following design principles:
 
 ### Task 3: Develop and Run Your Script
 
-#### Step 1: Create a script called `generate_log.py`
+#### Step 1: Generate an API-backed log
 
-```python
-from datetime import datetime
+Run the modular script from the repository root:
 
-log_data = ["User logged in", "User updated profile", "Report exported"]
-filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
-
-with open(filename, "w") as file:
-    for entry in log_data:
-        file.write(f"{entry}\n")
-
-print(f"Log written to {filename}")
+```bash
+python lib/generate_log.py
 ```
 
-#### Step 2: Add an API integration using `requests`
-
-```python
-import requests
-
-def fetch_data():
-    response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
-    if response.status_code == 200:
-        return response.json()
-    return {}
-
-if __name__ == "__main__":
-    post = fetch_data()
-    print("Fetched Post Title:", post.get("title", "No title found"))
-```
+The script fetches a post from JSONPlaceholder and writes its ID, title, and
+body to `log_YYYYMMDD.txt` in the current directory. The reusable
+`generate_log(data)` function can also write any list of entries.
 
 #### Step 3: Track your dependencies
 
-After installing any packages with `pip install ...`, run:
+Dependencies are pinned in `requirements.txt`. To refresh the file after
+changing the environment, run:
 
 ```bash
-pip freeze > requirements.txt
+python -m pip freeze > requirements.txt
+```
+
+Run the tests with:
+
+```bash
+python -m pytest
 ```
 
 ---
