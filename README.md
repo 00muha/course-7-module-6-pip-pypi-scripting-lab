@@ -123,6 +123,29 @@ After installing any packages with `pip install ...`, run:
 pip freeze > requirements.txt
 ```
 
+## Song Catalog
+
+The `Song` class in `lib/song.py` tracks each created song, unique artists and
+genres, and counts by artist and genre. Create songs with a name, artist, and
+genre; inspect the shared catalog through the class attributes or
+`Song.all_songs()`:
+
+```python
+from lib.song import Song
+
+Song("Halo", "Beyonce", "Pop")
+Song("Crazy in Love", "Beyonce", "Pop")
+
+print(Song.count)          # 2
+print(Song.genres)         # ['Pop']
+print(Song.artists)        # ['Beyonce']
+print(Song.genre_count)    # {'Pop': 2}
+print(Song.artists_count)  # {'Beyonce': 2}
+print(Song.all_songs())    # both Song objects
+```
+
+Validate the class and automation script together with `python -m pytest`.
+
 ---
 
 ## Best Practices
